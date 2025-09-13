@@ -1,0 +1,61 @@
+@using WebHome.Models.DataEntity
+@model WebHome.Models.ViewModel.PaymentPageViewModel
+@{
+    var pagedItems = Model.Items;
+    Model.FetchUrl = Url.Action("Index", "Payments");
+}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle mb-2">
+        <thead class="table-light">
+            <tr>
+                <th style="width:18ch;">預約編號</th>
+                <th style="width:16ch;">客戶</th>
+                <th style="width:12ch;" class="text-end">金額</th>
+                <th style="width:8ch;">貨幣</th>
+                <th style="width:12ch;">方式</th>
+                <th style="width:14ch;">狀態</th>
+                <th style="width:20ch;">付款時間</th>
+                <th style="width:16ch;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (pagedItems != null && pagedItems.Any())
+            {
+                foreach (var item in pagedItems)
+                {
+                    <tr data-id="@item.PaymentId"
+                        data-reservationid="@item.ReservationId"
+                        data-amount="@item.Amount"
+                        data-currency="@item.Currency"
+                        data-paymentmethod="@item.PaymentMethod"
+                        data-providerreference="@item.ProviderReference"
+                        data-paidat="@(item.PaidAt?.ToString("yyyy-MM-ddTHH:mm"))"
+                        data-status="@item.Status">
+                        <td class="fw-semibold">@item.Reservation?.ReservationNumber</td>
+                        <td>@(item.Reservation?.Customer?.FirstName + (string.IsNullOrWhiteSpace(item.Reservation?.Customer?.LastName)?"":" "+item.Reservation?.Customer?.LastName))</td>
+                        <td class="text-end">@item.Amount.ToString("0.##")</td>
+                        <td>@item.Currency</td>
+                        <td>@item.PaymentMethod</td>
+                        <td>@item.Status</td>
+                        <td>@(item.PaidAt?.ToLocalTime().ToString("yyyy/MM/dd HH:mm"))</td>
+                        <td>
+                            <button type="button" class="btn btn-primary btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editModal">編輯</button>
+                            <form asp-controller="Payments" asp-action="Delete" method="post" class="d-inline" data-confirm="確定刪除這筆收款紀錄？">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="PaymentId" value="@item.PaymentId" />
+                                <button type="submit" class="btn btn-danger btn-sm">刪除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">尚無資料</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@await Html.PartialAsync("~/Views/Shared/Module/_PagingControl.cshtml", Model)

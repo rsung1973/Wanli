@@ -1,0 +1,154 @@
+﻿@{
+    ViewData["Title"] = "露營區場地管理";
+}
+
+<div class="container">
+    <h1 class="mb-4">露營區場地管理</h1>
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <form class="d-flex" method="get">
+                <input class="form-control me-2" type="search" placeholder="搜尋場地名稱..." aria-label="Search" name="search">
+                <button class="btn btn-outline-primary" type="submit">搜尋</button>
+            </form>
+        </div>
+        <div class="col-md-6 text-end">
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addSiteModal">
+                <i class="bi bi-plus-lg"></i> 新增場地
+            </button>
+        </div>
+    </div>
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>場地名稱</th>
+                <th>類型</th>
+                <th>價格/晚</th>
+                <th>可容納人數</th>
+                <th>狀態</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- 範例資料，實際應由後端產生 -->
+            <tr>
+                <td>湖畔A區</td>
+                <td>草地帳篷</td>
+                <td>$1200</td>
+                <td>4</td>
+                <td><span class="badge bg-success">可預約</span></td>
+                <td>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editSiteModal">編輯</button>
+                    <button class="btn btn-danger btn-sm">刪除</button>
+                </td>
+            </tr>
+            <tr>
+                <td>山景B區</td>
+                <td>露營車</td>
+                <td>$2000</td>
+                <td>6</td>
+                <td><span class="badge bg-secondary">維護中</span></td>
+                <td>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editSiteModal">編輯</button>
+                    <button class="btn btn-danger btn-sm">刪除</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- 新增場地 Modal -->
+<div class="modal fade" id="addSiteModal" tabindex="-1" aria-labelledby="addSiteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addSiteModalLabel">新增場地</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="siteName" class="form-label">場地名稱</label>
+                        <input type="text" class="form-control" id="siteName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="siteType" class="form-label">類型</label>
+                        <select class="form-select" id="siteType" required>
+                            <option value="">請選擇</option>
+                            <option>草地帳篷</option>
+                            <option>露營車</option>
+                            <option>木屋</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="sitePrice" class="form-label">價格/晚</label>
+                        <input type="number" class="form-control" id="sitePrice" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="siteCapacity" class="form-label">可容納人數</label>
+                        <input type="number" class="form-control" id="siteCapacity" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="siteStatus" class="form-label">狀態</label>
+                        <select class="form-select" id="siteStatus" required>
+                            <option value="可預約">可預約</option>
+                            <option value="維護中">維護中</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 編輯場地 Modal（內容可與新增共用） -->
+<div class="modal fade" id="editSiteModal" tabindex="-1" aria-labelledby="editSiteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editSiteModalLabel">編輯場地</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- 與新增場地表單相同 -->
+                    <div class="mb-3">
+                        <label for="editSiteName" class="form-label">場地名稱</label>
+                        <input type="text" class="form-control" id="editSiteName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editSiteType" class="form-label">類型</label>
+                        <select class="form-select" id="editSiteType" required>
+                            <option value="">請選擇</option>
+                            <option>草地帳篷</option>
+                            <option>露營車</option>
+                            <option>木屋</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editSitePrice" class="form-label">價格/晚</label>
+                        <input type="number" class="form-control" id="editSitePrice" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editSiteCapacity" class="form-label">可容納人數</label>
+                        <input type="number" class="form-control" id="editSiteCapacity" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editSiteStatus" class="form-label">狀態</label>
+                        <select class="form-select" id="editSiteStatus" required>
+                            <option value="可預約">可預約</option>
+                            <option value="維護中">維護中</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存變更</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

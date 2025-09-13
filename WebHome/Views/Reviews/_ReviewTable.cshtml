@@ -1,0 +1,57 @@
+@using WebHome.Models.DataEntity
+@model WebHome.Models.ViewModel.ReviewPageViewModel
+@{
+    var pagedItems = Model.Items;
+    Model.FetchUrl = Url.Action("Index", "Reviews");
+}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle mb-2">
+        <thead class="table-light">
+            <tr>
+                <th style="width:10ch;">評分</th>
+                <th style="width:14ch;">預約</th>
+                <th style="width:12ch;">營位</th>
+                <th style="width:18ch;">標題</th>
+                <th>內容</th>
+                <th style="width:18ch;">建立時間</th>
+                <th style="width:16ch;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (pagedItems != null && pagedItems.Any())
+            {
+                foreach (var item in pagedItems)
+                {
+                    <tr data-id="@item.ReviewId"
+                        data-reservationid="@item.ReservationId"
+                        data-siteid="@item.SiteId"
+                        data-rating="@item.Rating"
+                        data-title="@item.Title"
+                        data-body="@item.Body">
+                        <td>@item.Rating</td>
+                        <td>@item.Reservation?.ReservationNumber</td>
+                        <td>@item.Site?.SiteNumber</td>
+                        <td class="fw-semibold">@item.Title</td>
+                        <td>@item.Body</td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>
+                            <button type="button" class="btn btn-primary btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editModal">編輯</button>
+                            <form asp-controller="Reviews" asp-action="Delete" method="post" class="d-inline" data-confirm="確定刪除這筆評價？">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="ReviewId" value="@item.ReviewId" />
+                                <button type="submit" class="btn btn-danger btn-sm">刪除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">尚無資料</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@await Html.PartialAsync("~/Views/Shared/Module/_PagingControl.cshtml", Model)

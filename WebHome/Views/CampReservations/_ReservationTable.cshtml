@@ -1,0 +1,62 @@
+@using WebHome.Models.DataEntity
+@model WebHome.Models.ViewModel.ReservationPageViewModel
+@{
+    var pagedItems = Model.Items;
+    Model.FetchUrl = Url.Action("Index", "CampReservations");
+}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle mb-2">
+        <thead class="table-light">
+            <tr>
+                <th style="width:18ch;">預約編號</th>
+                <th style="width:16ch;">客戶</th>
+                <th style="width:14ch;">露營區</th>
+                <th style="width:10ch;" class="text-end">總金額</th>
+                <th style="width:8ch;">貨幣</th>
+                <th style="width:12ch;">狀態</th>
+                <th style="width:18ch;">建立時間</th>
+                <th style="width:16ch;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (pagedItems != null && pagedItems.Any())
+            {
+                foreach (var item in pagedItems)
+                {
+                    <tr data-id="@item.ReservationId"
+                        data-number="@item.ReservationNumber"
+                        data-customerid="@item.CustomerId"
+                        data-campgroundid="@item.CampgroundId"
+                        data-rateplanid="@item.RatePlanId"
+                        data-status="@item.Status"
+                        data-totalamount="@item.TotalAmount"
+                        data-currency="@item.Currency"
+                        data-notes="@item.Notes">
+                        <td class="fw-semibold">@item.ReservationNumber</td>
+                        <td>@(item.Customer.FirstName + (string.IsNullOrWhiteSpace(item.Customer.LastName)?"":" "+ item.Customer.LastName))</td>
+                        <td>@item.Campground?.Name</td>
+                        <td class="text-end">@item.TotalAmount.ToString("0.##")</td>
+                        <td>@item.Currency</td>
+                        <td>@item.StatusNavigation?.Name</td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>
+                            <button type="button" class="btn btn-primary btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editModal">編輯</button>
+                            <form asp-controller="CampReservations" asp-action="Delete" method="post" class="d-inline" data-confirm="確定刪除這筆預約資料？">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="ReservationId" value="@item.ReservationId" />
+                                <button type="submit" class="btn btn-danger btn-sm">刪除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">尚無資料</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@await Html.PartialAsync("~/Views/Shared/Module/_PagingControl.cshtml", Model)

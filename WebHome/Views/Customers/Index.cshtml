@@ -1,0 +1,227 @@
+@using WebHome.Models.DataEntity
+@model WebHome.Models.ViewModel.CustomerPageViewModel
+@{
+    ViewData["Title"] = "客戶管理";
+    var pageSizeOptions = new[] { 10, 30, 50, 100 };
+}
+<div class="container" id="customers-page" data-initial-page="@Model.PageIndex" data-initial-pagesize="@Model.PageSize" data-initial-q="@Model.Q">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">新增客戶</button>
+    </div>
+
+    <form id="filterForm" class="row g-2 mb-3 align-items-end" onsubmit="return false;">
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label class="form-label small text-muted mb-1">關鍵字</label>
+            <input type="search" class="form-control" id="q" name="q" value="@Model.Q" placeholder="搜尋姓名、Email 或電話...">
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted mb-1">&nbsp;</label>
+            <div>
+                <button type="button" id="btnSearch" class="btn btn-outline-primary me-1">搜尋</button>
+                <button type="button" id="btnClear" class="btn btn-outline-secondary">清除</button>
+            </div>
+        </div>
+        <div class="col-auto">
+            <label for="pageSize" class="form-label small text-muted mb-1">每頁筆數</label>
+            <select id="pageSize" name="pageSize" class="form-select" style="min-width:90px;">
+                @foreach (var size in pageSizeOptions)
+                {
+                    <option value="@size" selected="@(Model.PageSize==size)">@size</option>
+                }
+                <option value="10000" selected="@(Model.PageSize==10000)">全部</option>
+            </select>
+        </div>
+        <input type="hidden" id="pageIndex" name="page" value="@Model.PageIndex" />
+    </form>
+
+    <div id="customerTableContainer">
+        @await Html.PartialAsync("_CustomerTable", Model)
+    </div>
+</div>
+
+<!-- 新增 Modal -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="createForm" asp-controller="Customers" asp-action="Create" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addModalLabel">新增客戶</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">名字</label>
+                            <input type="text" class="form-control" name="FirstName" required>
+                            <div class="invalid-feedback">請輸入名字</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">姓氏</label>
+                            <input type="text" class="form-control" name="LastName">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="Email">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">電話</label>
+                            <input type="text" class="form-control" name="Phone">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">地址</label>
+                            <input type="text" class="form-control" name="Address">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 編輯 Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="updateForm" asp-controller="Customers" asp-action="Update" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="editCustomerId" name="CustomerId" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel">編輯客戶</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">名字</label>
+                            <input type="text" class="form-control" id="editFirstName" name="FirstName" required>
+                            <div class="invalid-feedback">請輸入名字</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">姓氏</label>
+                            <input type="text" class="form-control" id="editLastName" name="LastName">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="editEmail" name="Email">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">電話</label>
+                            <input type="text" class="form-control" id="editPhone" name="Phone">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">地址</label>
+                            <input type="text" class="form-control" id="editAddress" name="Address">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存變更</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function(){
+    const tableContainer = document.getElementById('customerTableContainer');
+    const pageSizeSelect = document.getElementById('pageSize');
+    const pageIndexInput = document.getElementById('pageIndex');
+    const qInput = document.getElementById('q');
+    const btnSearch = document.getElementById('btnSearch');
+    const btnClear = document.getElementById('btnClear');
+
+    function buildQuery(page){
+        const pageSizeVal = pageSizeSelect.value;
+        const params = new URLSearchParams();
+        if(qInput.value) params.append('q', qInput.value);
+        params.append('page', page || 1);
+        params.append('pageSize', pageSizeVal);
+        return params.toString();
+    }
+
+    function loadPage(page){
+        pageIndexInput.value = page;
+        const qs = buildQuery(page);
+        fetch('/Customers/Index?' + qs, { headers: { 'X-Requested-With':'XMLHttpRequest'} })
+            .then(r => r.text())
+            .then(html => { tableContainer.innerHTML = html; })
+            .then(() => attachRowHandlers())
+            .catch(err => console.error(err));
+    }
+
+    function attachPaginationHandlers(){
+        tableContainer.querySelectorAll('.pagination a.page-link[data-page]').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                const target = a.getAttribute('data-page');
+                if(!target) return;
+                const p = parseInt(target,10);
+                if(!isNaN(p)) loadPage(p);
+            });
+        });
+    }
+
+    function attachRowHandlers(){
+        attachPaginationHandlers();
+        tableContainer.querySelectorAll('button.btn-edit').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const row = btn.closest('tr');
+                document.getElementById('editCustomerId').value = row.dataset.id || '';
+                document.getElementById('editFirstName').value = row.dataset.firstname || '';
+                document.getElementById('editLastName').value = row.dataset.lastname || '';
+                document.getElementById('editEmail').value = row.dataset.email || '';
+                document.getElementById('editPhone').value = row.dataset.phone || '';
+                document.getElementById('editAddress').value = row.dataset.address || '';
+            });
+        });
+        tableContainer.querySelectorAll('form[data-confirm]').forEach(f => {
+            f.addEventListener('submit', e => {
+                const msg = f.getAttribute('data-confirm') || '確認刪除？';
+                if(!confirm(msg)) { e.preventDefault(); return; }
+                e.preventDefault();
+                const formData = new FormData(f);
+                fetch(f.action, { method:'POST', body: formData, headers:{'X-Requested-With':'XMLHttpRequest'} })
+                    .then(r => r.text())
+                    .then(html => { tableContainer.innerHTML = html; attachRowHandlers(); })
+                    .catch(err => console.error(err));
+            });
+        });
+    }
+
+    btnSearch.addEventListener('click', () => loadPage(1));
+    btnClear.addEventListener('click', () => { qInput.value=''; loadPage(1); });
+    pageSizeSelect.addEventListener('change', () => loadPage(1));
+
+    document.getElementById('createForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target; if(!form.checkValidity()){ form.classList.add('was-validated'); return; }
+        const fd = new FormData(form);
+        fetch(form.action, { method:'POST', body:fd, headers:{'X-Requested-With':'XMLHttpRequest'} })
+            .then(r=> r.text())
+            .then(html => { tableContainer.innerHTML = html; attachRowHandlers(); form.reset(); document.querySelector('#addModal .btn-close').click(); })
+            .catch(err=>console.error(err));
+    });
+
+    document.getElementById('updateForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target; if(!form.checkValidity()){ form.classList.add('was-validated'); return; }
+        const fd = new FormData(form);
+        fetch(form.action, { method:'POST', body:fd, headers:{'X-Requested-With':'XMLHttpRequest'} })
+            .then(r=> r.text())
+            .then(html => { tableContainer.innerHTML = html; attachRowHandlers(); document.querySelector('#editModal .btn-close').click(); })
+            .catch(err=>console.error(err));
+    });
+
+    attachRowHandlers();
+})();
+</script>
+}

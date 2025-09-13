@@ -1,0 +1,59 @@
+@using WebHome.Models.DataEntity
+@model WebHome.Models.ViewModel.SiteBlockPageViewModel
+@{
+    var pagedItems = Model.Items;
+    Model.FetchUrl = Url.Action("Index", "SiteBlocks");
+}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle mb-2">
+        <thead class="table-light">
+            <tr>
+                <th style="width:12ch;">營位</th>
+                <th style="width:14ch;">露營區</th>
+                <th style="width:12ch;">類型</th>
+                <th style="width:14ch;">起始日期</th>
+                <th style="width:14ch;">結束日期</th>
+                <th>原因</th>
+                <th style="width:18ch;">建立時間</th>
+                <th style="width:16ch;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (pagedItems != null && pagedItems.Any())
+            {
+                foreach (var item in pagedItems)
+                {
+                    <tr data-id="@item.SiteBlockId"
+                        data-siteid="@item.SiteId"
+                        data-blocktype="@item.BlockType"
+                        data-startdate="@($"{item.StartDate:yyyy-MM-dd}")"
+                        data-enddate="@($"{item.EndDate:yyyy-MM-dd}")"
+                        data-reason="@item.Reason">
+                        <td>@item.Site?.SiteNumber</td>
+                        <td>@item.Site?.Campground?.Name</td>
+                        <td>@item.BlockType</td>
+                        <td>@item.StartDate.ToString("yyyy/MM/dd")</td>
+                        <td>@item.EndDate.ToString("yyyy/MM/dd")</td>
+                        <td>@item.Reason</td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>
+                            <button type="button" class="btn btn-primary btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editModal">編輯</button>
+                            <form asp-controller="SiteBlocks" asp-action="Delete" method="post" class="d-inline" data-confirm="確定刪除這筆封鎖？">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="SiteBlockId" value="@item.SiteBlockId" />
+                                <button type="submit" class="btn btn-danger btn-sm">刪除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">尚無資料</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@await Html.PartialAsync("~/Views/Shared/Module/_PagingControl.cshtml", Model)

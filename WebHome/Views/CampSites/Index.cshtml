@@ -1,0 +1,306 @@
+@using WebHome.Models.DataEntity
+@model WebHome.Models.ViewModel.SitePageViewModel
+@{
+    ViewData["Title"] = "營位管理";
+    var pageSizeOptions = new[] { 10, 30, 50, 100 };
+}
+<div class="container" id="sites-page" data-initial-page="@Model.PageIndex" data-initial-pagesize="@Model.PageSize" data-initial-q="@Model.Q">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">新增營位</button>
+    </div>
+
+    <form id="filterForm" class="row g-2 mb-3 align-items-end" onsubmit="return false;">
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label class="form-label small text-muted mb-1">關鍵字</label>
+            <input type="search" class="form-control" id="q" name="q" value="@Model.Q" placeholder="搜尋營位號碼或備註...">
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label class="form-label small text-muted mb-1">露營區</label>
+            <select class="form-select" id="campgroundId" name="campgroundId">
+                <option value="">全部</option>
+                @foreach (var cg in Model.Campgrounds)
+                {
+                    <option value="@cg.CampgroundId" selected="@(Model.CampgroundId==cg.CampgroundId)">@cg.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted mb-1">&nbsp;</label>
+            <div>
+                <button type="button" id="btnSearch" class="btn btn-outline-primary me-1">搜尋</button>
+                <button type="button" id="btnClear" class="btn btn-outline-secondary">清除</button>
+            </div>
+        </div>
+        <div class="col-auto">
+            <label for="pageSize" class="form-label small text-muted mb-1">每頁筆數</label>
+            <select id="pageSize" name="pageSize" class="form-select" style="min-width:90px;">
+                @foreach (var size in pageSizeOptions)
+                {
+                    <option value="@size" selected="@(Model.PageSize==size)">@size</option>
+                }
+                <option value="10000" selected="@(Model.PageSize==10000)">全部</option>
+            </select>
+        </div>
+        <input type="hidden" id="pageIndex" name="page" value="@Model.PageIndex" />
+    </form>
+
+    <div id="siteTableContainer">
+        @await Html.PartialAsync("_SiteTable", Model)
+    </div>
+</div>
+
+<!-- 新增 Modal -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="createForm" asp-controller="CampSites" asp-action="Create" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addModalLabel">新增營位</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">營位號碼</label>
+                            <input type="text" class="form-control" name="SiteNumber" required>
+                            <div class="invalid-feedback">請輸入營位號碼</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">露營區</label>
+                            <select class="form-select" name="CampgroundId" required>
+                                <option value="">--</option>
+                                @foreach (var cg in Model.Campgrounds) { <option value="@cg.CampgroundId">@cg.Name</option> }
+                            </select>
+                            <div class="invalid-feedback">請選擇露營區</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">區域</label>
+                            <select class="form-select" name="AreaId">
+                                <option value="">--</option>
+                                @foreach (var a in Model.Areas) { <option value="@a.AreaId">@a.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">類型</label>
+                            <select class="form-select" name="SiteTypeId" required>
+                                @foreach (var t in Model.SiteTypes) { <option value="@t.SiteTypeId">@t.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">無障礙</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="IsAccessible" value="true">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">電力</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="HasElectricity" value="true">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">供水</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="HasWater" value="true">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">最大RV長度</label>
+                            <input type="number" class="form-control" name="MaxRvLength" min="0">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">備註</label>
+                            <textarea class="form-control" name="Notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 編輯 Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="updateForm" asp-controller="CampSites" asp-action="Update" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="editSiteId" name="SiteId" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel">編輯營位</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">營位號碼</label>
+                            <input type="text" class="form-control" id="editSiteNumber" name="SiteNumber" required>
+                            <div class="invalid-feedback">請輸入營位號碼</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">露營區</label>
+                            <select class="form-select" id="editCampgroundId" name="CampgroundId" required>
+                                <option value="">--</option>
+                                @foreach (var cg in Model.Campgrounds) { <option value="@cg.CampgroundId">@cg.Name</option> }
+                            </select>
+                            <div class="invalid-feedback">請選擇露營區</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">區域</label>
+                            <select class="form-select" id="editAreaId" name="AreaId">
+                                <option value="">--</option>
+                                @foreach (var a in Model.Areas) { <option value="@a.AreaId">@a.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">類型</label>
+                            <select class="form-select" id="editSiteTypeId" name="SiteTypeId" required>
+                                @foreach (var t in Model.SiteTypes) { <option value="@t.SiteTypeId">@t.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">無障礙</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="editIsAccessible" name="IsAccessible" value="true">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">電力</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="editHasElectricity" name="HasElectricity" value="true">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">供水</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="editHasWater" name="HasWater" value="true">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">最大RV長度</label>
+                            <input type="number" class="form-control" id="editMaxRvLength" name="MaxRvLength" min="0">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">備註</label>
+                            <textarea class="form-control" id="editNotes" name="Notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存變更</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function(){
+    const tableContainer = document.getElementById('siteTableContainer');
+    const pageSizeSelect = document.getElementById('pageSize');
+    const pageIndexInput = document.getElementById('pageIndex');
+    const qInput = document.getElementById('q');
+    const campgroundSelect = document.getElementById('campgroundId');
+    const btnSearch = document.getElementById('btnSearch');
+    const btnClear = document.getElementById('btnClear');
+
+    function buildParams(page){
+        const pageSizeVal = pageSizeSelect.value;
+        const params = new URLSearchParams();
+        if(qInput.value) params.append('q', qInput.value);
+        if(campgroundSelect.value) params.append('campgroundId', campgroundSelect.value);
+        params.append('page', page || 1);
+        params.append('pageSize', pageSizeVal);
+        return params;
+    }
+
+    function loadPage(page){
+        pageIndexInput.value = page;
+        const params = buildParams(page);
+        fetch('@Model.FetchUrl', { method: 'POST', body: params, headers: { 'X-Requested-With':'XMLHttpRequest'} })
+            .then(r => r.text())
+            .then(html => { tableContainer.innerHTML = html; })
+            .then(() => attachRowHandlers())
+            .catch(err => console.error(err));
+    }
+
+    function attachPaginationHandlers(){
+        tableContainer.querySelectorAll('.pagination a.page-link[data-page]').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                const target = a.getAttribute('data-page');
+                if(!target) return;
+                const p = parseInt(target,10);
+                if(!isNaN(p)) loadPage(p);
+            });
+        });
+    }
+
+    function attachRowHandlers(){
+        attachPaginationHandlers();
+        tableContainer.querySelectorAll('button.btn-edit').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const row = btn.closest('tr');
+                document.getElementById('editSiteId').value = row.dataset.id || '';
+                document.getElementById('editSiteNumber').value = row.dataset.sitenumber || '';
+                document.getElementById('editCampgroundId').value = row.dataset.campgroundid || '';
+                document.getElementById('editAreaId').value = row.dataset.areaid || '';
+                document.getElementById('editSiteTypeId').value = row.dataset.sitetypeid || '';
+                document.getElementById('editIsAccessible').checked = row.dataset.isaccessible === 'true';
+                document.getElementById('editHasElectricity').checked = row.dataset.haselectricity === 'true';
+                document.getElementById('editHasWater').checked = row.dataset.haswater === 'true';
+                document.getElementById('editMaxRvLength').value = row.dataset.maxrvlength || '';
+                document.getElementById('editNotes').value = row.dataset.notes || '';
+            });
+        });
+        tableContainer.querySelectorAll('form[data-confirm]').forEach(f => {
+            f.addEventListener('submit', e => {
+                const msg = f.getAttribute('data-confirm') || '確認刪除？';
+                if(!confirm(msg)) { e.preventDefault(); return; }
+                e.preventDefault();
+                const formData = new FormData(f);
+                fetch(f.action, { method:'POST', body: formData, headers:{'X-Requested-With':'XMLHttpRequest'} })
+                    .then(r => r.text())
+                    .then(html => { tableContainer.innerHTML = html; attachRowHandlers(); })
+                    .catch(err => console.error(err));
+            });
+        });
+    }
+
+    btnSearch.addEventListener('click', () => loadPage(1));
+    btnClear.addEventListener('click', () => { qInput.value=''; campgroundSelect.value=''; loadPage(1); });
+    pageSizeSelect.addEventListener('change', () => loadPage(1));
+    campgroundSelect.addEventListener('change', () => loadPage(1));
+
+    document.getElementById('createForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target; if(!form.checkValidity()){ form.classList.add('was-validated'); return; }
+        const fd = new FormData(form);
+        fetch(form.action, { method:'POST', body:fd, headers:{'X-Requested-With':'XMLHttpRequest'} })
+            .then(r=> r.text())
+            .then(html => { tableContainer.innerHTML = html; attachRowHandlers(); form.reset(); document.querySelector('#addModal .btn-close').click(); })
+            .catch(err=>console.error(err));
+    });
+
+    document.getElementById('updateForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target; if(!form.checkValidity()){ form.classList.add('was-validated'); return; }
+        const fd = new FormData(form);
+        fetch(form.action, { method:'POST', body:fd, headers:{'X-Requested-With':'XMLHttpRequest'} })
+            .then(r=> r.text())
+            .then(html => { tableContainer.innerHTML = html; attachRowHandlers(); document.querySelector('#editModal .btn-close').click(); })
+            .catch(err=>console.error(err));
+    });
+
+    attachRowHandlers();
+})();
+</script>
+}

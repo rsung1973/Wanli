@@ -1,0 +1,67 @@
+@using WebHome.Models.DataEntity
+@model WebHome.Models.ViewModel.SitePageViewModel
+@{
+    var pagedItems = Model.Items;
+    Model.FetchUrl = Url.Action("Index", "CampSites");
+}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle mb-2">
+        <thead class="table-light">
+            <tr>
+                <th style="width:10ch;">營位號碼</th>
+                <th style="width:14ch;">露營區</th>
+                <th style="width:14ch;">區域</th>
+                <th style="width:14ch;">類型</th>
+                <th style="width:8ch;">無障礙</th>
+                <th style="width:8ch;">電力</th>
+                <th style="width:8ch;">供水</th>
+                <th style="width:10ch;">最大RV</th>
+                <th style="width:18ch;">建立時間</th>
+                <th style="width:16ch;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (pagedItems != null && pagedItems.Any())
+            {
+                foreach (var item in pagedItems)
+                {
+                    <tr data-id="@item.SiteId"
+                        data-sitenumber="@item.SiteNumber"
+                        data-campgroundid="@item.CampgroundId"
+                        data-areaid="@item.AreaId"
+                        data-sitetypeid="@item.SiteTypeId"
+                        data-isaccessible="@item.IsAccessible.ToString().ToLower()"
+                        data-haselectricity="@item.HasElectricity.ToString().ToLower()"
+                        data-haswater="@item.HasWater.ToString().ToLower()"
+                        data-maxrvlength="@item.MaxRvLength"
+                        data-notes="@item.Notes">
+                        <td class="fw-semibold">@item.SiteNumber</td>
+                        <td>@item.Campground?.Name</td>
+                        <td>@item.Area?.Name</td>
+                        <td>@item.SiteType?.Name</td>
+                        <td class="text-center">@(item.IsAccessible ? "?" : "")</td>
+                        <td class="text-center">@(item.HasElectricity ? "?" : "")</td>
+                        <td class="text-center">@(item.HasWater ? "?" : "")</td>
+                        <td class="text-end">@item.MaxRvLength</td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>
+                            <button type="button" class="btn btn-primary btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editModal">編輯</button>
+                            <form asp-controller="CampSites" asp-action="Delete" method="post" class="d-inline" data-confirm="確定刪除這筆營位資料？">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="SiteId" value="@item.SiteId" />
+                                <button type="submit" class="btn btn-danger btn-sm">刪除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="10" class="text-center text-muted py-4">尚無資料</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@await Html.PartialAsync("~/Views/Shared/Module/_PagingControl.cshtml", Model)

@@ -1,0 +1,50 @@
+@using WebHome.Models.DataEntity
+@model WebHome.Models.ViewModel.CampgroundPageViewModel
+@{
+    var pagedItems = Model.Items;
+    Model.FetchUrl = Url.Action("Index", "CampGround");
+}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle mb-2">
+        <thead class="table-light">
+            <tr>
+                <th style="width: 26ch;">名稱</th>
+                <th>地址</th>
+                <th style="width: 18ch;">建立時間</th>
+                <th style="width: 16ch;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (pagedItems != null && pagedItems.Any())
+            {
+                foreach (var item in pagedItems)
+                {
+                    <tr data-id="@item.CampgroundId"
+                        data-name="@item.Name"
+                        data-address="@item.Address"
+                        data-description="@item.Description">
+                        <td class="fw-semibold">@item.Name</td>
+                        <td>@item.Address</td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>
+                            <a class="btn btn-info btn-sm me-1" href="@Url.Action("Index","CampSites", new { campgroundId = item.CampgroundId })">營位管理</a>
+                            <button type="button" class="btn btn-primary btn-sm btn-edit me-1" data-bs-toggle="modal" data-bs-target="#editModal">編輯</button>
+                            <form asp-controller="CampGround" asp-action="Delete" method="post" class="d-inline" data-confirm="確定刪除這筆露營區資料？">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="CampgroundId" value="@item.CampgroundId" />
+                                <button type="submit" class="btn btn-danger btn-sm">刪除</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">尚無資料</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@await Html.PartialAsync("~/Views/Shared/Module/_PagingControl.cshtml", Model)

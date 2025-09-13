@@ -1,0 +1,259 @@
+@using WebHome.Models.DataEntity
+@model WebHome.Models.ViewModel.RatePageViewModel
+@{
+    ViewData["Title"] = "營位價格管理";
+    var pageSizeOptions = new[] { 10, 30, 50, 100 };
+}
+<div class="container" id="rates-page" data-initial-page="@Model.PageIndex" data-initial-pagesize="@Model.PageSize" data-initial-q="@Model.Q">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="mb-0">@ViewData["Title"]</h2>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">新增價格</button>
+    </div>
+
+    <form id="filterForm" class="row g-2 mb-3 align-items-end" onsubmit="return false;">
+        <div class="col-sm-6 col-md-4 col-lg-3">
+            <label class="form-label small text-muted mb-1">關鍵字</label>
+            <input type="search" class="form-control" id="q" name="q" value="@Model.Q" placeholder="搜尋方案、露營區或類型...">
+        </div>
+        <div class="col-auto">
+            <label class="form-label small text-muted mb-1">&nbsp;</label>
+            <div>
+                <button type="button" id="btnSearch" class="btn btn-outline-primary me-1">搜尋</button>
+                <button type="button" id="btnClear" class="btn btn-outline-secondary">清除</button>
+            </div>
+        </div>
+        <div class="col-auto">
+            <label for="pageSize" class="form-label small text-muted mb-1">每頁筆數</label>
+            <select id="pageSize" name="pageSize" class="form-select" style="min-width:90px;">
+                @foreach (var size in pageSizeOptions)
+                {
+                    <option value="@size" selected="@(Model.PageSize==size)">@size</option>
+                }
+                <option value="10000" selected="@(Model.PageSize==10000)">全部</option>
+            </select>
+        </div>
+        <input type="hidden" id="pageIndex" name="page" value="@Model.PageIndex" />
+    </form>
+
+    <div id="rateTableContainer">
+        @await Html.PartialAsync("_RateTable", Model)
+    </div>
+</div>
+
+<!-- 新增 Modal -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="createForm" asp-controller="CampRates" asp-action="Create" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addModalLabel">新增價格</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">訂價方案</label>
+                            <select class="form-select" name="RatePlanId" required>
+                                <option value="">--</option>
+                                @foreach (var rp in Model.RatePlans) { <option value="@rp.RatePlanId">@rp.Name (@rp.CampgroundId)</option> }
+                            </select>
+                            <div class="invalid-feedback">請選擇方案</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">場地類型</label>
+                            <select class="form-select" name="SiteTypeId">
+                                <option value="">全部類型</option>
+                                @foreach (var st in Model.SiteTypes) { <option value="@st.SiteTypeId">@st.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">每晚價格</label>
+                            <input type="number" step="0.01" class="form-control" name="PricePerNight" required min="0.01">
+                            <div class="invalid-feedback">請輸入價格</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">起始日期</label>
+                            <input type="date" class="form-control" name="FromDate" required>
+                        </div>
+                            <div class="col-md-4">
+                            <label class="form-label">結束日期</label>
+                            <input type="date" class="form-control" name="ToDate" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">最少晚數</label>
+                            <input type="number" class="form-control" name="MinNights" min="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">最多晚數</label>
+                            <input type="number" class="form-control" name="MaxNights" min="1">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 編輯 Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="updateForm" asp-controller="CampRates" asp-action="Update" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="editRateId" name="RateId" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel">編輯價格</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">訂價方案</label>
+                            <select class="form-select" id="editRatePlanId" name="RatePlanId" required>
+                                <option value="">--</option>
+                                @foreach (var rp in Model.RatePlans) { <option value="@rp.RatePlanId">@rp.Name (@rp.CampgroundId)</option> }
+                            </select>
+                            <div class="invalid-feedback">請選擇方案</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">場地類型</label>
+                            <select class="form-select" id="editSiteTypeId" name="SiteTypeId">
+                                <option value="">全部類型</option>
+                                @foreach (var st in Model.SiteTypes) { <option value="@st.SiteTypeId">@st.Name</option> }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">每晚價格</label>
+                            <input type="number" step="0.01" class="form-control" id="editPricePerNight" name="PricePerNight" required min="0.01">
+                            <div class="invalid-feedback">請輸入價格</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">起始日期</label>
+                            <input type="date" class="form-control" id="editFromDate" name="FromDate" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">結束日期</label>
+                            <input type="date" class="form-control" id="editToDate" name="ToDate" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">最少晚數</label>
+                            <input type="number" class="form-control" id="editMinNights" name="MinNights" min="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">最多晚數</label>
+                            <input type="number" class="form-control" id="editMaxNights" name="MaxNights" min="1">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存變更</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function(){
+    const tableContainer = document.getElementById('rateTableContainer');
+    const pageSizeSelect = document.getElementById('pageSize');
+    const pageIndexInput = document.getElementById('pageIndex');
+    const qInput = document.getElementById('q');
+    const btnSearch = document.getElementById('btnSearch');
+    const btnClear = document.getElementById('btnClear');
+
+    function buildQuery(page){
+        const pageSizeVal = pageSizeSelect.value;
+        const params = new URLSearchParams();
+        if(qInput.value) params.append('q', qInput.value);
+        params.append('page', page || 1);
+        params.append('pageSize', pageSizeVal);
+        return params.toString();
+    }
+
+    function loadPage(page){
+        pageIndexInput.value = page;
+        const qs = buildQuery(page);
+        fetch('/CampRates/Index?' + qs, { headers: { 'X-Requested-With':'XMLHttpRequest'} })
+            .then(r => r.text())
+            .then(html => { tableContainer.innerHTML = html; })
+            .then(() => attachRowHandlers())
+            .catch(err => console.error(err));
+    }
+
+    function attachPaginationHandlers(){
+        tableContainer.querySelectorAll('.pagination a.page-link[data-page]').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                const target = a.getAttribute('data-page');
+                if(!target) return;
+                const p = parseInt(target,10);
+                if(!isNaN(p)) loadPage(p);
+            });
+        });
+    }
+
+    function attachRowHandlers(){
+        attachPaginationHandlers();
+        tableContainer.querySelectorAll('button.btn-edit').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const row = btn.closest('tr');
+                document.getElementById('editRateId').value = row.dataset.id || '';
+                document.getElementById('editRatePlanId').value = row.dataset.rateplanid || '';
+                document.getElementById('editSiteTypeId').value = row.dataset.sitetypeid || '';
+                document.getElementById('editFromDate').value = row.dataset.fromdate || '';
+                document.getElementById('editToDate').value = row.dataset.todate || '';
+                document.getElementById('editPricePerNight').value = row.dataset.price || '';
+                document.getElementById('editMinNights').value = row.dataset.minnights || '';
+                document.getElementById('editMaxNights').value = row.dataset.maxnights || '';
+            });
+        });
+        tableContainer.querySelectorAll('form[data-confirm]').forEach(f => {
+            f.addEventListener('submit', e => {
+                const msg = f.getAttribute('data-confirm') || '確認刪除？';
+                if(!confirm(msg)) { e.preventDefault(); return; }
+                e.preventDefault();
+                const formData = new FormData(f);
+                fetch(f.action, { method:'POST', body: formData, headers:{'X-Requested-With':'XMLHttpRequest'} })
+                    .then(r => r.text())
+                    .then(html => { tableContainer.innerHTML = html; attachRowHandlers(); })
+                    .catch(err => console.error(err));
+            });
+        });
+    }
+
+    btnSearch.addEventListener('click', () => loadPage(1));
+    btnClear.addEventListener('click', () => { qInput.value=''; loadPage(1); });
+    pageSizeSelect.addEventListener('change', () => loadPage(1));
+
+    document.getElementById('createForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target; if(!form.checkValidity()){ form.classList.add('was-validated'); return; }
+        const fd = new FormData(form);
+        fetch(form.action, { method:'POST', body:fd, headers:{'X-Requested-With':'XMLHttpRequest'} })
+            .then(r=> r.text())
+            .then(html => { tableContainer.innerHTML = html; attachRowHandlers(); form.reset(); document.querySelector('#addModal .btn-close').click(); })
+            .catch(err=>console.error(err));
+    });
+
+    document.getElementById('updateForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target; if(!form.checkValidity()){ form.classList.add('was-validated'); return; }
+        const fd = new FormData(form);
+        fetch(form.action, { method:'POST', body:fd, headers:{'X-Requested-With':'XMLHttpRequest'} })
+            .then(r=> r.text())
+            .then(html => { tableContainer.innerHTML = html; attachRowHandlers(); document.querySelector('#editModal .btn-close').click(); })
+            .catch(err=>console.error(err));
+    });
+
+    attachRowHandlers();
+})();
+</script>
+}
